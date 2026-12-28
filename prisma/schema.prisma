@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Utilisateur {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  favoris      Favori[]
+}
+
+model Favori {
+  id        String      @id @default(uuid())
+  userId    String
+  sourceUrl String
+  createdAt DateTime    @default(now())
+  user      Utilisateur @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, sourceUrl])
+}
+/// A current rental offer collected from a source site and rated by the AI model.
+model Offre {
+  id               String    @id @default(uuid())
+  sourceUrl        String    @unique
+  sourceNom        String
+  titre            String
+  prix             Float     /// asked rent, TND per month
+  surfaceM2        Float?
+  chambres         Float?
+  sallesDeBain     Float?
+  typeBien         String    /// Appartement | Villa
+  gouvernorat      String    /// governorate as resolved by the model, e.g. "Tunis"
+  quartier         String    /// neighbourhood as resolved by the model, e.g. "la marsa"
+  lieuAffiche      String    /// location as written in the ad, for display
+  meuble           Boolean?
+  imageUrl         String?
+  description      String
+  publieLe         DateTime?
+  estimation       Float     /// AI estimate, TND per month
+  estimationBas    Float
+  estimationHaut   Float
+  annoncesQuartier Int
+  ecart            Float     /// (prix - estimation) / estimation; negative = cheaper than the market
+  positionPrix     String
+  confiance        String
+  suspecte         Boolean   @default(false) /// far below the market: possible error or scam
+  scolaire         Boolean   @default(false) /// let for the school year only: never ranked
+  retiree          Boolean   @default(false) /// no longer online: never ranked
+  alertes          String    @default("")    /// warnings found in the text, see services/alertes.ts
+  empreinte        String    @default("")    /// start of the text, to recognise the same home posted twice
+  scoreAffaire     Float     /// ranking score: higher = better deal
+  vuLe             DateTime  @default(now()) /// last time the collector saw the ad online
+  creeLe           DateTime  @default(now())
+
+  @@index([gouvernorat, quartier])
+  @@index([scoreAffaire])
+}

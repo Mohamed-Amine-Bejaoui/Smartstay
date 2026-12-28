@@ -1,0 +1,7 @@
+# SmartStay AI service (python -m pip install -r ai/requirements.txt)
+fastapi>=0.110
+uvicorn>=0.29
+pydantic>=2
+catboost>=1.2
+pandas>=2
+numpy>=1.26

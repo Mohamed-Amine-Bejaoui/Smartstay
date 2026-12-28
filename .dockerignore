@@ -1,0 +1,11 @@
+node_modules
+.next
+.next-test
+.env
+logs
+design-update
+tsconfig.tsbuildinfo
+**/__pycache__
+prisma/dev.db
+prisma/dev.db-*
+.git
