@@ -1,0 +1,10 @@
+# Render blueprint: free web service built from the Dockerfile (website + AI in one container)
+services:
+  - type: web
+    name: smartstay
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: AUTH_SECRET
+        generateValue: true   # random key created once by Render, kept across deploys

@@ -1,13 +1,3 @@
----
-title: SmartStay Tunis
-emoji: 🏠
-colorFrom: green
-colorTo: blue
-sdk: docker
-app_port: 7860
-pinned: false
----
-
 # SmartStay Tunis
 
 SmartStay finds the **best long-term rental offers** in Tunisia. An AI model trained on thousands of

@@ -111,8 +111,8 @@ function collecter() {
   if (collecteEnCours) return;
   collecteEnCours = true;
   const sortie = journal("collecte.log");
-  const p = lancer("npx", ["tsx", "--env-file=.env", "scripts/collecter-offres.ts", "--si-ancien", String(COLLECTE_SI_PLUS_VIEILLE_QUE_HEURES)], {
-    shell: process.platform === "win32",
+  // node directly (not npx): saves ~100 MB of wrapper processes, which matters on small free servers
+  const p = lancer(process.execPath, ["--import", "tsx", "--env-file=.env", "scripts/collecter-offres.ts", "--si-ancien", String(COLLECTE_SI_PLUS_VIEILLE_QUE_HEURES)], {
     stdio: ["ignore", sortie, sortie],
   });
   p.on("exit", (code) => {
@@ -124,7 +124,7 @@ function collecter() {
 await demarrerIA();
 
 dire(`démarrage du site (${mode === "dev" ? "développement" : "production"})…`);
-const site = lancer("npx", ["next", mode], { shell: process.platform === "win32", stdio: "inherit" });
+const site = lancer(process.execPath, [path.join(racine, "node_modules", "next", "dist", "bin", "next"), mode], { stdio: "inherit" });
 site.on("exit", (code) => { arreterTout(); process.exit(code ?? 0); });
 
 // let the website start first; the collector is polite and slow (one request every ~2 s) and needs the AI
