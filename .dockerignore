@@ -3,8 +3,7 @@ node_modules
 .next-test
 .env
 logs
-design-update
-tsconfig.tsbuildinfo
+*.tsbuildinfo
 **/__pycache__
 prisma/dev.db
 prisma/dev.db-*

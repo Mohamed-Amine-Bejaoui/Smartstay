@@ -21,9 +21,8 @@ export async function createSession(userId: string) {
     .sign(key());
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,
-    // COOKIE_IN_IFRAME=1 (Hugging Face Spaces): the site is shown inside a frame on huggingface.co
-    sameSite: process.env.COOKIE_IN_IFRAME === "1" ? "none" : "lax",
-    secure: process.env.NODE_ENV === "production" || process.env.COOKIE_IN_IFRAME === "1",
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: 60 * 60 * 24 * 7,
   });

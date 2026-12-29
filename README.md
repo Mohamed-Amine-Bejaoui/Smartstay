@@ -45,6 +45,13 @@ Manual commands (optional): `npm run offres:collecter -- --max 400` (collect now
 The model is in `ai/smartstay_model_outputs/` (`smartstay_rent_model.cbm` + `_metadata.json`). After
 retraining it with `final.ipynb`, copy these two files here and restart the app.
 
+## Deploy (free, Render)
+
+The app is deployed as one Docker container (website + AI) on Render's free plan: `Dockerfile`,
+`docker/start.sh` and `render.yaml`. Push to GitHub, then on Render: **New → Blueprint** → this repository.
+Every `git push` redeploys. The container starts from `prisma/seed.db` (stored offers, no accounts); on the
+free plan its data is reset each time the service sleeps (after 15 min without visitors).
+
 ## How it works
 
 ```
@@ -91,3 +98,6 @@ collector / pasted link -> site reader -> eligibility check -> AI estimate -> ve
 - `src/app` – pages and Server Actions
 - `scripts` – launcher (`lancer.mjs`), offer collector, re-scoring
 - `ai` – AI service (FastAPI), predictor and trained model
+- `prisma` – database schema, `seed.db` (offers used to start the deployed app)
+- `docker`, `Dockerfile`, `render.yaml` – free deployment on Render
+- `tests` – automated tests (`npm test`)

@@ -7,3 +7,4 @@ prisma/dev.db-journal
 logs/
 __pycache__/
 prisma/dev.db-*
+*.tsbuildinfo
