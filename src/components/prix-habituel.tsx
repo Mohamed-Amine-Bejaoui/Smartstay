@@ -1,5 +1,5 @@
 import type { CriteresRecherche, PrixHabituel } from "@/domain/types";
-import { enTitre } from "@/lib/criteres";
+import { enTitre, gouvernoratDe } from "@/lib/criteres";
 
 const fmt = (n: number) => Math.round(n).toLocaleString("fr-FR");
 
@@ -9,7 +9,7 @@ function resume(c: CriteresRecherche): string {
     c.surfaceMin ? `d'au moins ${c.surfaceMin} m²` : "",
     c.chambresMin ? `avec au moins ${c.chambresMin} chambre${c.chambresMin > 1 ? "s" : ""}` : "",
     c.meuble === undefined ? "" : c.meuble ? "(meublé)" : "(vide)",
-    c.quartier ? `à ${enTitre(c.quartier)}` : `dans le gouvernorat de ${c.gouvernorat}`,
+    c.quartier ? `à ${enTitre(c.quartier)}` : `dans le ${gouvernoratDe(c.gouvernorat!)}`,
   ];
   return [bien, ...details].filter(Boolean).join(" ");
 }
@@ -31,7 +31,7 @@ export function PrixHabituelRecherche({ c, p }: { c: CriteresRecherche; p: PrixH
           <>Estimation de notre IA pour {resume(c)} : nous avons trop peu d'annonces en ligne pour comparer. Le loyer est
             généralement entre {fmt(p.bas)} et {fmt(p.haut)} DT.</>
         )}
-        {p.haut > 3 * p.bas && !(c.typeBien && c.chambresMin) ? " Choisissez un type et un nombre de chambres pour un prix plus précis." : ""}
+        {p.haut > 3 * p.bas && !(c.typeBien && c.chambresMin) ? ` Choisissez ${!c.typeBien && !c.chambresMin ? "un type et un nombre de chambres" : !c.typeBien ? "un type de logement" : "un nombre de chambres"} pour un prix plus précis.` : ""}
         {c.budgetMax && c.budgetMax < p.bas ? " Votre budget est en dessous de ces prix : vous trouverez peu d'offres." : ""}
       </p>
     </aside>

@@ -39,7 +39,29 @@ test("ads confirmed a moment ago are not asked again; an offer that cannot be co
   assert.deepEqual(ids(r), ["a"]);
   assert.equal(r.nonVerifiees, 1);
   await s.meilleures({}, 2);
-  assert.deepEqual(demandes, ["b"]);
+  assert.deepEqual(demandes, ["b", "b"]); // one more try in the same search, then not asked again for a minute
+});
+
+test("a site slow for a moment does not push the best deal out of the top", async () => {
+  const offres = [offre("top", { scoreAffaire: 0.44 }), offre("b", { scoreAffaire: 0.2 }), offre("c", { scoreAffaire: 0.03 })];
+  const { s, demandes } = service(offres, {});
+  let premiere = true;
+  const lent = (s as unknown as { enLigne: { verifier: (u: string) => Promise<EtatEnLigne> } }).enLigne;
+  const normal = lent.verifier;
+  lent.verifier = async (u) => (u === "top" && premiere ? ((premiere = false), demandes.push(u), { etat: "INCONNU" }) : normal(u));
+  const r = await s.meilleures({}, 2);
+  assert.deepEqual(ids(r), ["top", "b"]);
+  assert.equal(r.nonVerifiees, 0);
+});
+
+test("the same ad filed under two neighbourhoods appears once", async () => {
+  const texte = empreinte("Agence immobilière KCHAOU met à la location un joli appartement s+1 très haut standing");
+  const { s } = service([
+    offre("riadh", { titre: "Riadh el Andalous à louer s+1", empreinte: texte, quartier: "riadh el andalous" }),
+    offre("ghazela", { titre: "Riadh el Andalous à louer s+1", empreinte: texte, quartier: "ghazela", scoreAffaire: 0.19 }),
+    offre("autre", { titre: "Riadh el Andalous à louer s+1", empreinte: texte, quartier: "ghazela", prix: 950, surfaceM2: 120, scoreAffaire: 0.1 }),
+  ].map((o) => ({ ...o, vuLe: new Date() })), {});
+  assert.deepEqual(ids(await s.meilleures({}, 5)), ["riadh", "autre"]);
 });
 
 test("a new price changes the score, the order and the budget filter; an absurd one hides the offer", async () => {

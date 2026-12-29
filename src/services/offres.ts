@@ -112,11 +112,17 @@ export function empreinte(description: string): string {
   return t.length < 40 ? "" : t.slice(0, 80);
 }
 
-/** The same home is often posted several times: same title, or (on two sites) another title above the same text. */
+/**
+ * The same home is often posted several times: same title, or (on two sites) another title above the same text,
+ * or the same title and text filed under two neighbourhoods (an agency reposting it as "Ghazela" and as "Riadh").
+ */
 function sansDoublons(offres: OffreNotee[]): OffreNotee[] {
   const vus = new Set<string>();
   return offres.filter((o) => {
-    const cles = [cleDoublon(o), ...(o.empreinte ? [`${o.empreinte}|${o.prix}|${o.quartier}|${o.surfaceM2}`] : [])];
+    const cles = [cleDoublon(o), ...(o.empreinte ? [
+      `${o.empreinte}|${o.prix}|${o.quartier}|${o.surfaceM2}`,
+      `${cleDoublon(o).split("|")[0]}|${o.empreinte}|${o.prix}|${o.surfaceM2}`,
+    ] : [])];
     const nouveau = !cles.some((c) => vus.has(c));
     cles.forEach((c) => vus.add(c));
     return nouveau;
@@ -161,15 +167,29 @@ export class ServiceOffres {
     const offres: OffreNotee[] = [];
     let total = uniques.length;
     let nonVerifiees = 0;
+    const debut = Date.now();
+    const sansReponse: OffreNotee[] = [];
+    const garder = ({ offre: o, confirmee }: { offre: OffreNotee; confirmee: boolean }) => {
+      if (!confirmee) return void (nonVerifiees++, sansReponse.push(o));
+      if (o.retiree || o.suspecte || (c.budgetMax && o.prix > c.budgetMax)) total--;
+      else offres.push(o);
+    };
     for (let lot = 0; lot < LOTS_MAX && offres.length < n && candidates.length; lot++) {
-      const etats = await Promise.all(candidates.splice(0, Math.max(LOT, n - offres.length)).map((o) => this.actualiser(o)));
-      for (const { offre: o, confirmee } of etats) {
-        if (!confirmee) nonVerifiees++;
-        else if (o.retiree || o.suspecte || (c.budgetMax && o.prix > c.budgetMax)) total--;
-        else offres.push(o);
-      }
+      (await Promise.all(candidates.splice(0, Math.max(LOT, n - offres.length)).map((o) => this.actualiser(o)))).forEach(garder);
     }
     offres.sort(TRIS[tri]);
+    // a site that was slow for a moment must not push a better deal out of the top: those offers get one more try
+    const dernier = offres.length >= n ? offres[n - 1] : undefined;
+    // only the ones the site failed to answer during this search: a site that does not answer is left alone for a minute
+    const aRevoir = sansReponse
+      .filter((o) => (this.sansReponse.get(o.sourceUrl) ?? 0) >= debut && (!dernier || TRIS[tri](o, dernier) < 0))
+      .slice(0, n); // best first, at most n
+    if (aRevoir.length) {
+      nonVerifiees -= aRevoir.length;
+      aRevoir.forEach((o) => this.sansReponse.delete(o.sourceUrl));
+      (await Promise.all(aRevoir.map((o) => this.actualiser(o)))).forEach(garder);
+      offres.sort(TRIS[tri]);
+    }
     return { offres: offres.slice(0, n), total, nonVerifiees };
   }
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CriteresRecherche } from "@/domain/types";
-import { aDesCriteres, lireTri, type ParamsRecherche } from "@/lib/criteres";
+import { aDesCriteres, gouvernoratDe, lireTri, type ParamsRecherche } from "@/lib/criteres";
 import { liensGardes } from "@/lib/favoris";
 import { serviceOffres, serviceRechercheDirecte } from "@/services/container";
 import { OffreCarte } from "./offre-carte";
@@ -55,7 +55,7 @@ export async function Resultats({ criteres, params }: { criteres: CriteresRecher
           <h2>Aucune offre ne correspond</h2>
           <p>
             {criteres.quartier && criteres.gouvernorat
-              ? `Aucune offre pour « ${criteres.quartier} » dans le gouvernorat de ${criteres.gouvernorat} avec ces critères. Vérifiez que le quartier est bien dans ce gouvernorat, ou élargissez votre recherche.`
+              ? `Aucune offre pour « ${criteres.quartier} » dans le ${gouvernoratDe(criteres.gouvernorat)} avec ces critères. Vérifiez que le quartier est bien dans ce gouvernorat, ou élargissez votre recherche.`
               : "Élargissez votre recherche (autre quartier, budget plus élevé) ou analysez directement une annonce."}
           </p>
           <Link href="/analyze" className="btn btn-ghost">Analyser une annonce</Link>

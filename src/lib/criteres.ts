@@ -37,5 +37,9 @@ export const lireTri = (v: unknown): Tri => (v === "prix" || v === "surface" || 
 
 export const aDesCriteres = (c: CriteresRecherche) => Object.values(c).some((v) => v !== undefined);
 
+/** "gouvernorat de Tunis", "gouvernorat d'Ariana", "gouvernorat du Kef" */
+export const gouvernoratDe = (g: string) =>
+  /^le /i.test(g) ? `gouvernorat du ${g.slice(3)}` : /^[aeiouyàâéèêîôû]/i.test(g) ? `gouvernorat d'${g}` : `gouvernorat de ${g}`;
+
 /** "la marsa" -> "La Marsa" */
 export const enTitre = (s: string) => s.replace(/\b\p{L}/gu, (l) => l.toUpperCase());
