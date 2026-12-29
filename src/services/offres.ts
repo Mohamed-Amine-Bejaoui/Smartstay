@@ -167,7 +167,7 @@ export class ServiceOffres {
     const offres: OffreNotee[] = [];
     let total = uniques.length;
     let nonVerifiees = 0;
-    const debut = Date.now();
+    const avant = new Map(this.sansReponse); // to tell the sites that failed during this search
     const sansReponse: OffreNotee[] = [];
     const garder = ({ offre: o, confirmee }: { offre: OffreNotee; confirmee: boolean }) => {
       if (!confirmee) return void (nonVerifiees++, sansReponse.push(o));
@@ -182,7 +182,7 @@ export class ServiceOffres {
     const dernier = offres.length >= n ? offres[n - 1] : undefined;
     // only the ones the site failed to answer during this search: a site that does not answer is left alone for a minute
     const aRevoir = sansReponse
-      .filter((o) => (this.sansReponse.get(o.sourceUrl) ?? 0) >= debut && (!dernier || TRIS[tri](o, dernier) < 0))
+      .filter((o) => this.sansReponse.get(o.sourceUrl) !== avant.get(o.sourceUrl) && (!dernier || TRIS[tri](o, dernier) < 0))
       .slice(0, n); // best first, at most n
     if (aRevoir.length) {
       nonVerifiees -= aRevoir.length;

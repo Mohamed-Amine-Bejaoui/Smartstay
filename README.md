@@ -80,8 +80,12 @@ collector / pasted link -> site reader -> eligibility check -> AI estimate -> ve
    read on both sites (list reused for 10 min, at most 12 new ads per search, 6 pages at a time, 5 s at most), rated and
    added to the offers. Every offer shown was confirmed online less than 10 minutes ago; an offer that cannot be
    confirmed is not shown. New offers stay in the database, so later searches are faster and more complete.
-9. **Calibration** (`ai/smartstay_predictor.py`): `MARKET_FACTOR` 1.07 and `STUDIO_FACTOR` 0.81 correct the model's
-   average error; measure both again after retraining.
+9. **Calibration** (`ai/smartstay_predictor.py`): `MARKET_FACTOR` 1.07, `STUDIO_FACTOR` 0.81 and `NO_SURFACE_FACTOR` 1.10
+   (ads without a surface) correct the model's average error; measure them again after retraining.
+10. **Verdict labels** (`src/components/indicateurs.tsx`): "Prix normal" within ±15 % of the estimate (the AI's typical
+   error is ~16 %), "Bonne affaire" / "Un peu cher" beyond, "Excellente affaire" / "Trop cher" outside the 80 % range.
+   Checked on 393 ads published after training: median error 15.6 %, 87 % inside the range; against real comparable
+   ads, deal labels were right 84 % of the time and expensive labels 78 %.
 
 ## Other commands
 - `npm run offres:verifier` – checks stored offers and forgets the deleted ones

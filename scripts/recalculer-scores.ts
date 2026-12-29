@@ -1,7 +1,7 @@
 /**
  * Applies the current rules to every stored offer (run after changing the rules; no site is contacted).
- * Removes offers that are no longer accepted (sales, land...), and asks the AI for a new estimate of studios and of
- * offers whose furnished status was misread, so the AI service must be running.
+ * Removes offers that are no longer accepted (sales, land...), and asks the AI for a new estimate of studios, of
+ * offers without a surface and of offers whose furnished status was misread, so the AI service must be running.
  *
  *   npm run offres:recalculer
  */
@@ -31,7 +31,7 @@ async function main() {
       bilan.retirees++;
       continue;
     }
-    if (annonce.chambres !== o.chambres || meuble !== o.meuble || annonce.typeBien !== o.typeBien || estStudio(annonce)) {
+    if (annonce.chambres !== o.chambres || meuble !== o.meuble || annonce.typeBien !== o.typeBien || estStudio(annonce) || o.surfaceM2 == null) {
       const r = await serviceEvaluation.analyser(annonce);
       if (r.statut !== "EVALUEE") throw new Error(`service IA indisponible (${r.message})`);
       const { lieuAffiche: _, description: __, ...champs } = offreDepuisAnalyse(r);

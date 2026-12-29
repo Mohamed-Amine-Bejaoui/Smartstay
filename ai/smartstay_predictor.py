@@ -32,6 +32,9 @@ STUDIO_FACTOR = 0.81
 # Other homes: the model is a little low for 2026 (median real/estimated rent 1.09 on 1,965 ads of 2026 in
 # cross-validation, 1.07 on the test ads). This centres the estimate; the size of the typical error does not change.
 MARKET_FACTOR = 1.07
+# Ads without a surface: the model is too low (median real/estimated rent 1.14 on 72 ads published after training,
+# 90 % interval 1.11-1.23; 1.24 on the 423 such ads of the 2026 training data). 1.10 is the cautious end of that range.
+NO_SURFACE_FACTOR = 1.10
 FURNISHED = {True: "yes", False: "no", None: "unknown", "yes": "yes", "no": "no", "unknown": "unknown"}
 
 
@@ -182,6 +185,8 @@ class RentPredictor:
             est *= self.meta.get("studio_factor", STUDIO_FACTOR)
         else:
             est *= self.meta.get("market_factor", MARKET_FACTOR)
+            if surface_m2 is None:
+                est *= self.meta.get("no_surface_factor", NO_SURFACE_FACTOR)
         r = lambda v: round(v, -1)
         return RentEstimate(r(est), r(est * self.lo), r(est * self.hi), self.meta["interval"]["coverage"],
                             key, n_listings, warnings)
